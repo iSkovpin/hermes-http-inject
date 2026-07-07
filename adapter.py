@@ -192,7 +192,7 @@ class HttpInjectAdapter(BasePlatformAdapter):
     async def _handle_inbound_message(self, request: "web.Request") -> "web.Response":
         """Inject a user-style message into a live gateway chat.
 
-        Body (JSON): ``message``/``text``/``content`` (required). Optional:
+        Body (JSON): ``text`` (required). Optional:
         ``platform`` (default telegram), ``chat_id`` (default platform home
         channel), ``thread_id``/``message_thread_id``, ``chat_type``,
         ``user_id``, ``user_name``, ``chat_name``, ``publish`` (default true),
@@ -212,10 +212,10 @@ class HttpInjectAdapter(BasePlatformAdapter):
         if not isinstance(body, dict):
             return _err("Request body must be a JSON object")
 
-        text = body.get("message", body.get("text", body.get("content")))
+        text = body.get("text")
         if not isinstance(text, str) or not text.strip():
-            return _err("Missing or invalid 'message' field", param="message",
-                        code="missing_message")
+            return _err("Missing or invalid 'text' field", param="text",
+                        code="missing_text")
         text = text.strip()
 
         platform_name = str(body.get("platform") or "telegram").strip().lower()

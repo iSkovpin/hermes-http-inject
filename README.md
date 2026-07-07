@@ -96,7 +96,6 @@ Full reference: [`docs/CONFIG.md`](docs/CONFIG.md).
 }
 ```
 
-- `message` / `content` are accepted as aliases for `text`.
 - `chat_id` defaults to the target platform's home channel if omitted.
 - `user_id` defaults to a configured allowed user (e.g. first `TELEGRAM_ALLOWED_USERS`) so the owner's
   own injects pass the platform authorization gate; pass a real authorized id for other users.

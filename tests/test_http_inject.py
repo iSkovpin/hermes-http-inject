@@ -105,6 +105,14 @@ async def test_missing_message_returns_400():
 
 
 @pytest.mark.asyncio
+async def test_message_and_content_aliases_rejected():
+    a = _make_adapter()
+    for body in ({"message": "x", "chat_id": "1"}, {"content": "x", "chat_id": "1"}):
+        resp = await a._handle_inbound_message(FakeRequest(body))
+        assert resp.status == 400
+
+
+@pytest.mark.asyncio
 async def test_multi_user_sources_isolated(monkeypatch):
     """Different Telegram users get distinct session keys — no context mixing."""
     keys = []

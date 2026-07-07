@@ -39,7 +39,7 @@ Each setting can come from an environment variable (in `~/.hermes/.env`) or, for
 
 | Field | Type | Default | Notes |
 |---|---|---|---|
-| `text` (aliases: `message`, `content`) | string | — (**required**) | The message text. |
+| `text` | string | — (**required**) | The message text. |
 | `platform` | string | `telegram` | Must be a platform the gateway currently has connected. |
 | `chat_id` | string | platform home channel | Target chat. Required if the platform has no home channel. |
 | `user_id` | string | first `TELEGRAM_ALLOWED_USERS` (Telegram) else `chat_id` | Drives per-user session isolation + the platform authorization gate. |
