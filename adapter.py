@@ -303,7 +303,7 @@ class HttpInjectAdapter(BasePlatformAdapter):
                 send_result = await adapter.send(chat_id, text, metadata=metadata)
             except Exception as exc:
                 logger.error("http_inject publish raised: %s", exc, exc_info=True)
-                return _err(f"Failed to publish message: {exc}",
+                return _err("Failed to publish message (see server logs)",
                             code="publish_failed", status=502)
             if not send_result.success:
                 return _err(
@@ -341,7 +341,7 @@ class HttpInjectAdapter(BasePlatformAdapter):
             await adapter.handle_message(event)
         except Exception as exc:
             logger.error("http_inject inject raised: %s", exc, exc_info=True)
-            return _err(f"Failed to inject message: {exc}",
+            return _err("Failed to inject message (see server logs)",
                         code="inject_failed", status=502)
         logger.info(
             "http_inject accepted message → platform=%s session-source(user_id=%s chat_id=%s chat_type=%s)",
