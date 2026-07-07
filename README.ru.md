@@ -79,6 +79,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8643/api/messages \
 | `HTTP_INJECT_HOST` (env) или `platforms.http_inject.extra.host` | `127.0.0.1` | Хост прослушивания |
 | `HTTP_INJECT_PORT` (env) или `platforms.http_inject.extra.port` | `8643` | Порт прослушивания |
 | `API_SERVER_MESSAGES_RATE_LIMIT_PER_MINUTE` (env) | `0` (выкл) | Лимит запросов в минуту |
+| `HTTP_INJECT_MAX_BODY_BYTES` (env) или `platforms.http_inject.extra.max_body_bytes` | `262144` (256 KiB) | Макс. размер тела запроса (`413` при превышении) |
 
 Полный справочник: [`docs/CONFIG.ru.md`](docs/CONFIG.ru.md).
 

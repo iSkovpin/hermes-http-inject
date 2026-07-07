@@ -166,6 +166,19 @@ async def test_publish_false_skips_outbound_send(monkeypatch):
     tg.handle_message.assert_awaited_once()
 
 
+def test_env_int_default():
+    assert adapter_mod._env_int(None, None, default=256 * 1024) == 256 * 1024
+
+
+def test_env_int_first_truthy_wins():
+    assert adapter_mod._env_int("1024", None, default=256 * 1024) == 1024
+    assert adapter_mod._env_int(None, 2048, default=256 * 1024) == 2048
+
+
+def test_env_int_garbage_falls_back():
+    assert adapter_mod._env_int("not-a-number", None, default=256 * 1024) == 256 * 1024
+
+
 def test_is_loopback():
     assert adapter_mod._is_loopback("127.0.0.1")
     assert adapter_mod._is_loopback("::1")

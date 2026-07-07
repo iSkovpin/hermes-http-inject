@@ -34,6 +34,7 @@ Each setting can come from an environment variable (in `~/.hermes/.env`) or, for
 | `HTTP_INJECT_HOST` | env, or `extra.host` | `127.0.0.1` | Keep on loopback; expose via a reverse proxy. |
 | `HTTP_INJECT_PORT` | env, or `extra.port` | `8643` | Listener port for `POST /api/messages`. |
 | `API_SERVER_MESSAGES_RATE_LIMIT_PER_MINUTE` | env | `0` (disabled) | Simple sliding-window per-minute cap; `429` when exceeded. |
+| `HTTP_INJECT_MAX_BODY_BYTES` | env, or `extra.max_body_bytes` | `262144` (256 KiB) | Max request body size; larger bodies get `413`. |
 
 ## Request body fields
 

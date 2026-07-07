@@ -27,3 +27,7 @@ optional_env:
     description: "Optional per-minute cap on inject requests (0 = disabled)."
     prompt: "Rate limit / minute"
     password: false
+  - name: HTTP_INJECT_MAX_BODY_BYTES
+    description: "Max inject request body size in bytes (default 262144 = 256 KiB)."
+    prompt: "Max body bytes"
+    password: false

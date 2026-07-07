@@ -34,6 +34,7 @@ platforms:
 | `HTTP_INJECT_HOST` | env или `extra.host` | `127.0.0.1` | Держите на loopback; открывайте через обратный прокси. |
 | `HTTP_INJECT_PORT` | env или `extra.port` | `8643` | Порт listener'а для `POST /api/messages`. |
 | `API_SERVER_MESSAGES_RATE_LIMIT_PER_MINUTE` | env | `0` (выкл) | Простой лимит по «скользящему окну» в минуту; `429` при превышении. |
+| `HTTP_INJECT_MAX_BODY_BYTES` | env или `extra.max_body_bytes` | `262144` (256 KiB) | Максимальный размер тела запроса; при превышении — `413`. |
 
 ## Поля тела запроса
 

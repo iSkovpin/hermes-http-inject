@@ -77,6 +77,7 @@ Detailed steps: [`docs/INSTALL.md`](docs/INSTALL.md).
 | `HTTP_INJECT_HOST` (env) or `platforms.http_inject.extra.host` | `127.0.0.1` | Listen host |
 | `HTTP_INJECT_PORT` (env) or `platforms.http_inject.extra.port` | `8643` | Listen port |
 | `API_SERVER_MESSAGES_RATE_LIMIT_PER_MINUTE` (env) | `0` (off) | Per-minute request cap |
+| `HTTP_INJECT_MAX_BODY_BYTES` (env) or `platforms.http_inject.extra.max_body_bytes` | `262144` (256 KiB) | Max request body size (`413` if exceeded) |
 
 Full reference: [`docs/CONFIG.md`](docs/CONFIG.md).
 
