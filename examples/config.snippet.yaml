@@ -1,0 +1,20 @@
+# Snippet for ~/.hermes/config.yaml
+#
+# Enabling the plugin needs BOTH blocks below:
+#   1. plugins.enabled       — allow-list the user plugin by its manifest name
+#                              (HYPHEN: "http-inject").
+#   2. platforms.http_inject — enable + configure the platform
+#                              (UNDERSCORE: "http_inject").
+#
+# Also ensure API_SERVER_KEY is set in ~/.hermes/.env.
+
+plugins:
+  enabled:
+    - http-inject          # manifest name / install dir (hyphen)
+
+platforms:
+  http_inject:             # platform name (underscore)
+    enabled: true
+    extra:
+      host: 127.0.0.1      # keep loopback; front with nginx for public access
+      port: 8643

@@ -1,0 +1,29 @@
+name: http-inject
+label: HTTP Inject
+kind: platform
+version: 0.1.0
+description: >
+  Ingress-only gateway platform that injects authenticated HTTP POSTs into the
+  live gateway pipeline of a target platform (default Telegram). Out-of-core
+  replacement for the former in-core POST /api/messages endpoint. Used by
+  iPhone Shortcuts and other HTTP clients; multi-user aware (user_id / chat_id
+  flow into the synthetic MessageEvent source).
+author: Ivan Skovpin
+requires_env:
+  - name: API_SERVER_KEY
+    description: "Bearer token required on POST /api/messages (reused from the core API server)."
+    prompt: "API server key"
+    password: true
+optional_env:
+  - name: HTTP_INJECT_HOST
+    description: "Listen host for the inject HTTP server (default 127.0.0.1)."
+    prompt: "Inject host"
+    password: false
+  - name: HTTP_INJECT_PORT
+    description: "Listen port for the inject HTTP server (default 8643)."
+    prompt: "Inject port"
+    password: false
+  - name: API_SERVER_MESSAGES_RATE_LIMIT_PER_MINUTE
+    description: "Optional per-minute cap on inject requests (0 = disabled)."
+    prompt: "Rate limit / minute"
+    password: false

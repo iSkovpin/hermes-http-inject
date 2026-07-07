@@ -1,0 +1,19 @@
+[project]
+name = "hermes-http-inject"
+version = "0.1.0"
+description = "Hermes Agent platform plugin: inject authenticated HTTP POSTs as inbound messages into the live gateway pipeline."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Ivan Skovpin" }]
+keywords = ["hermes", "hermes-agent", "plugin", "gateway", "telegram", "webhook", "http"]
+
+# NOTE: This project is installed as a Hermes plugin (filesystem/git via
+# `hermes plugins install`), not as a pip package. pyproject.toml exists for
+# metadata + pytest configuration only. `aiohttp` is provided at runtime by the
+# host Hermes install (the `messaging` extra) and imported lazily by adapter.py.
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+addopts = "--import-mode=importlib"
+testpaths = ["tests"]

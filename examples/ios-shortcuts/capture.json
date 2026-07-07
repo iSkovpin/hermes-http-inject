@@ -1,0 +1,6 @@
+{
+  "platform": "telegram",
+  "publish": true,
+  "user_name": "iPhone Shortcuts",
+  "text": "Incoming capture from iPhone Shortcuts. Treat as capture/intake.\n\nPayload:\n- text: <shortcut text>\n- url: <shared url>\n- title: <page title>"
+}
