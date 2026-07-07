@@ -258,7 +258,12 @@ class HttpInjectAdapter(BasePlatformAdapter):
             str(publish).strip().lower() not in {"0", "false", "no", "off"}
         published_message_id = None
         if publish:
-            send_result = await adapter.send(chat_id, text, metadata=metadata)
+            try:
+                send_result = await adapter.send(chat_id, text, metadata=metadata)
+            except Exception as exc:
+                logger.error("http_inject publish raised: %s", exc, exc_info=True)
+                return _err(f"Failed to publish message: {exc}",
+                            code="publish_failed", status=502)
             if not send_result.success:
                 return _err(
                     f"Failed to publish message: {send_result.error or 'unknown error'}",
@@ -291,7 +296,12 @@ class HttpInjectAdapter(BasePlatformAdapter):
             internal=bool(body.get("internal", False)),
         )
 
-        await adapter.handle_message(event)
+        try:
+            await adapter.handle_message(event)
+        except Exception as exc:
+            logger.error("http_inject inject raised: %s", exc, exc_info=True)
+            return _err(f"Failed to inject message: {exc}",
+                        code="inject_failed", status=502)
         logger.info(
             "http_inject accepted message → platform=%s session-source(user_id=%s chat_id=%s chat_type=%s)",
             target_platform.value, source.user_id, source.chat_id, source.chat_type,

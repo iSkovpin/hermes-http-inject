@@ -132,6 +132,28 @@ async def test_multi_user_sources_isolated(monkeypatch):
 
 
 @pytest.mark.asyncio
+async def test_send_exception_returns_502(monkeypatch):
+    tg = _fake_tg()
+    tg.send = AsyncMock(side_effect=RuntimeError("boom"))
+    monkeypatch.setattr("gateway.run._gateway_runner_ref", lambda: _fake_runner(tg))
+    a = _make_adapter()
+    resp = await a._handle_inbound_message(FakeRequest({"text": "hi", "chat_id": "1"}))
+    assert resp.status == 502
+
+
+@pytest.mark.asyncio
+async def test_handle_message_exception_returns_502(monkeypatch):
+    tg = _fake_tg()
+    tg.handle_message = AsyncMock(side_effect=RuntimeError("boom"))
+    monkeypatch.setattr("gateway.run._gateway_runner_ref", lambda: _fake_runner(tg))
+    a = _make_adapter()
+    resp = await a._handle_inbound_message(
+        FakeRequest({"text": "hi", "chat_id": "1", "publish": False})
+    )
+    assert resp.status == 502
+
+
+@pytest.mark.asyncio
 async def test_publish_false_skips_outbound_send(monkeypatch):
     tg = _fake_tg()
     monkeypatch.setattr("gateway.run._gateway_runner_ref", lambda: _fake_runner(tg))
