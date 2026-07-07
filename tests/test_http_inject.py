@@ -166,6 +166,26 @@ async def test_publish_false_skips_outbound_send(monkeypatch):
     tg.handle_message.assert_awaited_once()
 
 
+def test_is_loopback():
+    assert adapter_mod._is_loopback("127.0.0.1")
+    assert adapter_mod._is_loopback("::1")
+    assert adapter_mod._is_loopback("localhost")
+    assert not adapter_mod._is_loopback("0.0.0.0")
+    assert not adapter_mod._is_loopback("10.0.0.5")
+
+
+@pytest.mark.asyncio
+async def test_connect_refuses_open_bind_without_key():
+    a = HttpInjectAdapter.__new__(HttpInjectAdapter)
+    a._api_key = ""
+    a._host = "0.0.0.0"
+    a._port = 8643
+    a._app_runner = None
+    a._site = None
+    assert await a.connect() is False
+    assert a._running is False
+
+
 def test_register_exposes_platform():
     calls = {}
 

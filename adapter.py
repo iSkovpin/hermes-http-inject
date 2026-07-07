@@ -70,6 +70,11 @@ def _err(message: str, *, code: Optional[str] = None, param: Optional[str] = Non
     return web.json_response(body, status=status)
 
 
+def _is_loopback(host: str) -> bool:
+    """True for hosts that keep the inject endpoint off the public network."""
+    return host in {"::1", "localhost"} or host.startswith("127.")
+
+
 def _default_injected_user_id(platform: Platform, chat_id: str) -> str:
     """Best-effort user identity for synthetic gateway injections.
 
@@ -115,6 +120,19 @@ class HttpInjectAdapter(BasePlatformAdapter):
     # -- lifecycle ---------------------------------------------------------
 
     async def connect(self, *, is_reconnect: bool = False) -> bool:
+        if not self._api_key and not _is_loopback(self._host):
+            logger.error(
+                "http_inject refusing to start: API_SERVER_KEY is empty and host %s "
+                "is not loopback — this would expose an UNAUTHENTICATED inject endpoint. "
+                "Set API_SERVER_KEY or bind to 127.0.0.1.", self._host,
+            )
+            self._running = False
+            return False
+        if not self._api_key:
+            logger.warning(
+                "http_inject: API_SERVER_KEY is empty — the inject endpoint is "
+                "UNAUTHENTICATED (loopback bind %s only).", self._host,
+            )
         from aiohttp import web
         try:
             app = web.Application()
