@@ -21,6 +21,7 @@ Config / env:
   * ``HTTP_INJECT_HOST``         — listen host (default 127.0.0.1).
   * ``HTTP_INJECT_PORT``         — listen port (default 8643).
   * ``API_SERVER_MESSAGES_RATE_LIMIT_PER_MINUTE`` — optional per-minute cap (0 = off).
+  * ``HTTP_INJECT_MAX_BODY_BYTES`` — max inject request body in bytes (default 262144 = 256 KiB).
 
 Put a reverse proxy (nginx) in front for public HTTPS, e.g. ``/api/messages`` →
 ``127.0.0.1:8643/api/messages`` (see ``docs/NGINX.md``).
@@ -55,6 +56,7 @@ logger = logging.getLogger(__name__)
 PLATFORM_NAME = "http_inject"
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8643
+DEFAULT_MAX_BODY_BYTES = 256 * 1024  # 256 KiB
 INJECT_ROUTE = "/api/messages"
 
 
@@ -68,6 +70,26 @@ def _err(message: str, *, code: Optional[str] = None, param: Optional[str] = Non
     if param:
         body["error"]["param"] = param
     return web.json_response(body, status=status)
+
+
+def _is_loopback(host: str) -> bool:
+    """True for hosts that keep the inject endpoint off the public network."""
+    return host in {"::1", "localhost"} or host.startswith("127.")
+
+
+def _env_int(*candidates: object, default: int) -> int:
+    """First truthy candidate coerced to int; ``default`` on None/empty/garbage.
+
+    Mirrors the ``os.getenv(...) or extra.get(...) or DEFAULT`` precedence used
+    for the other integer settings, but keeps it pure so it is unit-testable.
+    """
+    for candidate in candidates:
+        if candidate:
+            try:
+                return int(candidate)
+            except (TypeError, ValueError):
+                return default
+    return default
 
 
 def _default_injected_user_id(platform: Platform, chat_id: str) -> str:
@@ -109,15 +131,34 @@ class HttpInjectAdapter(BasePlatformAdapter):
             self._rate_limit_per_min = 0
         self._rl_hits: "collections.deque[float]" = collections.deque()
 
+        self._max_body_bytes = _env_int(
+            os.getenv("HTTP_INJECT_MAX_BODY_BYTES"),
+            extra.get("max_body_bytes"),
+            default=DEFAULT_MAX_BODY_BYTES,
+        )
+
         self._app_runner: "Optional[web.AppRunner]" = None
         self._site: "Optional[web.TCPSite]" = None
 
     # -- lifecycle ---------------------------------------------------------
 
     async def connect(self, *, is_reconnect: bool = False) -> bool:
+        if not self._api_key and not _is_loopback(self._host):
+            logger.error(
+                "http_inject refusing to start: API_SERVER_KEY is empty and host %s "
+                "is not loopback — this would expose an UNAUTHENTICATED inject endpoint. "
+                "Set API_SERVER_KEY or bind to 127.0.0.1.", self._host,
+            )
+            self._running = False
+            return False
+        if not self._api_key:
+            logger.warning(
+                "http_inject: API_SERVER_KEY is empty — the inject endpoint is "
+                "UNAUTHENTICATED (loopback bind %s only).", self._host,
+            )
         from aiohttp import web
         try:
-            app = web.Application()
+            app = web.Application(client_max_size=self._max_body_bytes)
             app.router.add_post(INJECT_ROUTE, self._handle_inbound_message)
             self._app_runner = web.AppRunner(app)
             await self._app_runner.setup()
@@ -192,7 +233,7 @@ class HttpInjectAdapter(BasePlatformAdapter):
     async def _handle_inbound_message(self, request: "web.Request") -> "web.Response":
         """Inject a user-style message into a live gateway chat.
 
-        Body (JSON): ``message``/``text``/``content`` (required). Optional:
+        Body (JSON): ``text`` (required). Optional:
         ``platform`` (default telegram), ``chat_id`` (default platform home
         channel), ``thread_id``/``message_thread_id``, ``chat_type``,
         ``user_id``, ``user_name``, ``chat_name``, ``publish`` (default true),
@@ -212,10 +253,10 @@ class HttpInjectAdapter(BasePlatformAdapter):
         if not isinstance(body, dict):
             return _err("Request body must be a JSON object")
 
-        text = body.get("message", body.get("text", body.get("content")))
+        text = body.get("text")
         if not isinstance(text, str) or not text.strip():
-            return _err("Missing or invalid 'message' field", param="message",
-                        code="missing_message")
+            return _err("Missing or invalid 'text' field", param="text",
+                        code="missing_text")
         text = text.strip()
 
         platform_name = str(body.get("platform") or "telegram").strip().lower()
@@ -258,7 +299,12 @@ class HttpInjectAdapter(BasePlatformAdapter):
             str(publish).strip().lower() not in {"0", "false", "no", "off"}
         published_message_id = None
         if publish:
-            send_result = await adapter.send(chat_id, text, metadata=metadata)
+            try:
+                send_result = await adapter.send(chat_id, text, metadata=metadata)
+            except Exception as exc:
+                logger.error("http_inject publish raised: %s", exc, exc_info=True)
+                return _err("Failed to publish message (see server logs)",
+                            code="publish_failed", status=502)
             if not send_result.success:
                 return _err(
                     f"Failed to publish message: {send_result.error or 'unknown error'}",
@@ -291,7 +337,12 @@ class HttpInjectAdapter(BasePlatformAdapter):
             internal=bool(body.get("internal", False)),
         )
 
-        await adapter.handle_message(event)
+        try:
+            await adapter.handle_message(event)
+        except Exception as exc:
+            logger.error("http_inject inject raised: %s", exc, exc_info=True)
+            return _err("Failed to inject message (see server logs)",
+                        code="inject_failed", status=502)
         logger.info(
             "http_inject accepted message → platform=%s session-source(user_id=%s chat_id=%s chat_type=%s)",
             target_platform.value, source.user_id, source.chat_id, source.chat_type,

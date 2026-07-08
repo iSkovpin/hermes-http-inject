@@ -105,6 +105,14 @@ async def test_missing_message_returns_400():
 
 
 @pytest.mark.asyncio
+async def test_message_and_content_aliases_rejected():
+    a = _make_adapter()
+    for body in ({"message": "x", "chat_id": "1"}, {"content": "x", "chat_id": "1"}):
+        resp = await a._handle_inbound_message(FakeRequest(body))
+        assert resp.status == 400
+
+
+@pytest.mark.asyncio
 async def test_multi_user_sources_isolated(monkeypatch):
     """Different Telegram users get distinct session keys — no context mixing."""
     keys = []
@@ -124,6 +132,28 @@ async def test_multi_user_sources_isolated(monkeypatch):
 
 
 @pytest.mark.asyncio
+async def test_send_exception_returns_502(monkeypatch):
+    tg = _fake_tg()
+    tg.send = AsyncMock(side_effect=RuntimeError("boom"))
+    monkeypatch.setattr("gateway.run._gateway_runner_ref", lambda: _fake_runner(tg))
+    a = _make_adapter()
+    resp = await a._handle_inbound_message(FakeRequest({"text": "hi", "chat_id": "1"}))
+    assert resp.status == 502
+
+
+@pytest.mark.asyncio
+async def test_handle_message_exception_returns_502(monkeypatch):
+    tg = _fake_tg()
+    tg.handle_message = AsyncMock(side_effect=RuntimeError("boom"))
+    monkeypatch.setattr("gateway.run._gateway_runner_ref", lambda: _fake_runner(tg))
+    a = _make_adapter()
+    resp = await a._handle_inbound_message(
+        FakeRequest({"text": "hi", "chat_id": "1", "publish": False})
+    )
+    assert resp.status == 502
+
+
+@pytest.mark.asyncio
 async def test_publish_false_skips_outbound_send(monkeypatch):
     tg = _fake_tg()
     monkeypatch.setattr("gateway.run._gateway_runner_ref", lambda: _fake_runner(tg))
@@ -134,6 +164,39 @@ async def test_publish_false_skips_outbound_send(monkeypatch):
     assert resp.status == 202
     tg.send.assert_not_awaited()
     tg.handle_message.assert_awaited_once()
+
+
+def test_env_int_default():
+    assert adapter_mod._env_int(None, None, default=256 * 1024) == 256 * 1024
+
+
+def test_env_int_first_truthy_wins():
+    assert adapter_mod._env_int("1024", None, default=256 * 1024) == 1024
+    assert adapter_mod._env_int(None, 2048, default=256 * 1024) == 2048
+
+
+def test_env_int_garbage_falls_back():
+    assert adapter_mod._env_int("not-a-number", None, default=256 * 1024) == 256 * 1024
+
+
+def test_is_loopback():
+    assert adapter_mod._is_loopback("127.0.0.1")
+    assert adapter_mod._is_loopback("::1")
+    assert adapter_mod._is_loopback("localhost")
+    assert not adapter_mod._is_loopback("0.0.0.0")
+    assert not adapter_mod._is_loopback("10.0.0.5")
+
+
+@pytest.mark.asyncio
+async def test_connect_refuses_open_bind_without_key():
+    a = HttpInjectAdapter.__new__(HttpInjectAdapter)
+    a._api_key = ""
+    a._host = "0.0.0.0"
+    a._port = 8643
+    a._app_runner = None
+    a._site = None
+    assert await a.connect() is False
+    assert a._running is False
 
 
 def test_register_exposes_platform():

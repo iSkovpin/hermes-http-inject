@@ -1,7 +1,7 @@
 name: http-inject
 label: HTTP Inject
 kind: platform
-version: 0.1.0
+version: 0.2.0
 description: >
   Ingress-only gateway platform that injects authenticated HTTP POSTs into the
   live gateway pipeline of a target platform (default Telegram). Out-of-core
@@ -26,4 +26,8 @@ optional_env:
   - name: API_SERVER_MESSAGES_RATE_LIMIT_PER_MINUTE
     description: "Optional per-minute cap on inject requests (0 = disabled)."
     prompt: "Rate limit / minute"
+    password: false
+  - name: HTTP_INJECT_MAX_BODY_BYTES
+    description: "Max inject request body size in bytes (default 262144 = 256 KiB)."
+    prompt: "Max body bytes"
     password: false

@@ -77,6 +77,7 @@ Detailed steps: [`docs/INSTALL.md`](docs/INSTALL.md).
 | `HTTP_INJECT_HOST` (env) or `platforms.http_inject.extra.host` | `127.0.0.1` | Listen host |
 | `HTTP_INJECT_PORT` (env) or `platforms.http_inject.extra.port` | `8643` | Listen port |
 | `API_SERVER_MESSAGES_RATE_LIMIT_PER_MINUTE` (env) | `0` (off) | Per-minute request cap |
+| `HTTP_INJECT_MAX_BODY_BYTES` (env) or `platforms.http_inject.extra.max_body_bytes` | `262144` (256 KiB) | Max request body size (`413` if exceeded) |
 
 Full reference: [`docs/CONFIG.md`](docs/CONFIG.md).
 
@@ -96,7 +97,6 @@ Full reference: [`docs/CONFIG.md`](docs/CONFIG.md).
 }
 ```
 
-- `message` / `content` are accepted as aliases for `text`.
 - `chat_id` defaults to the target platform's home channel if omitted.
 - `user_id` defaults to a configured allowed user (e.g. first `TELEGRAM_ALLOWED_USERS`) so the owner's
   own injects pass the platform authorization gate; pass a real authorized id for other users.
@@ -122,7 +122,7 @@ Full reference: [`docs/CONFIG.md`](docs/CONFIG.md).
 ## Tests
 
 ```bash
-python -m pytest -q     # expects 7 passed; requires a Hermes install on the path — see docs/INSTALL.md
+python -m pytest -q     # expects 15 passed; requires a Hermes install on the path — see docs/INSTALL.md
 ```
 
 ## Uninstall

@@ -96,7 +96,7 @@ The tests import `gateway.*`, so they need a Hermes install on the path. Use an 
 python3.11 -m venv /tmp/hi-venv
 /tmp/hi-venv/bin/pip install -e /path/to/hermes-agent aiohttp pytest pytest-asyncio
 cd /path/to/hermes-http-inject
-/tmp/hi-venv/bin/python -m pytest -q      # → 7 passed
+/tmp/hi-venv/bin/python -m pytest -q      # → 15 passed
 ```
 
 `pyproject.toml` sets `asyncio_mode = auto` and `--import-mode=importlib`; `tests/conftest.py` loads

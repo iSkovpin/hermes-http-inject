@@ -96,7 +96,7 @@ hermes plugins remove http-inject
 python3.11 -m venv /tmp/hi-venv
 /tmp/hi-venv/bin/pip install -e /path/to/hermes-agent aiohttp pytest pytest-asyncio
 cd /path/to/hermes-http-inject
-/tmp/hi-venv/bin/python -m pytest -q      # → 7 passed
+/tmp/hi-venv/bin/python -m pytest -q      # → 15 passed
 ```
 
 `pyproject.toml` задаёт `asyncio_mode = auto` и `--import-mode=importlib`; `tests/conftest.py` грузит
