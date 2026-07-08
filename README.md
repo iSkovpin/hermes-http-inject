@@ -122,7 +122,7 @@ Full reference: [`docs/CONFIG.md`](docs/CONFIG.md).
 ## Tests
 
 ```bash
-python -m pytest -q     # expects 7 passed; requires a Hermes install on the path — see docs/INSTALL.md
+python -m pytest -q     # expects 15 passed; requires a Hermes install on the path — see docs/INSTALL.md
 ```
 
 ## Uninstall

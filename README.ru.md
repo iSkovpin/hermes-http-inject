@@ -125,7 +125,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8643/api/messages \
 ## Тесты
 
 ```bash
-python -m pytest -q     # ожидается 7 passed; нужен установленный Hermes на path — см. docs/INSTALL.ru.md
+python -m pytest -q     # ожидается 15 passed; нужен установленный Hermes на path — см. docs/INSTALL.ru.md
 ```
 
 ## Удаление
