@@ -1,7 +1,7 @@
 name: http-inject
 label: HTTP Inject
 kind: platform
-version: 0.1.0
+version: 0.2.0
 description: >
   Ingress-only gateway platform that injects authenticated HTTP POSTs into the
   live gateway pipeline of a target platform (default Telegram). Out-of-core
